@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Aircraft CG Balancing System — Science Fair Interactive Display</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CG</div>
+      <div>
+        <h1>Automated Aircraft Center of Gravity System</h1>
+        <p class="subtitle">Interactive Fluid-Trim Simulator &amp; Hardware Telemetry Console</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="segmented" role="group" aria-label="Axes Mode">
+        <button id="btn-mode-2tank" class="seg-btn active" type="button">2-Tank (Pitch)</button>
+        <button id="btn-mode-4tank" class="seg-btn" type="button">4-Tank (Pitch + Roll)</button>
+      </div>
+      <button id="btn-serial" class="btn btn-outline" type="button" title="Connect ESP32/Arduino via USB Web Serial (Chrome/Edge)">
+        Connect Hardware
+      </button>
+      <button id="btn-reset" class="btn btn-secondary" type="button">Reset Balanced</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: LIVE AIRCRAFT & CG VISUALIZATION -->
+    <section class="panel viz-panel">
+      <div class="panel-header">
+        <h2>Live Attitude &amp; Fluid Transfer View</h2>
+        <div class="status-pills">
+          <span id="status-badge" class="pill pill-green">BALANCED</span>
+          <span id="envelope-badge" class="pill pill-blue">CG: 25.0% MAC (SAFE)</span>
+        </div>
+      </div>
+
+      <!-- SIDE VIEW (PITCH) -->
+      <div class="svg-stage">
+        <svg id="aircraft-side-svg" viewBox="0 0 820 330" aria-label="Side view of aircraft CG balancing rig">
+          <defs>
+            <linearGradient id="fluidGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#0284c7" />
+            </linearGradient>
+            <linearGradient id="payloadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+          </defs>
+
+          <!-- Background Reference Grid & Horizon -->
+          <line x1="40" y1="180" x2="780" y2="180" stroke="#334155" stroke-dasharray="6 6" stroke-width="1.5" />
+          <text x="46" y="172" fill="#64748b" font-size="11">0° HORIZON</text>
+
+          <!-- Support Stand Base -->
+          <polygon points="365,305 455,305 422,180 398,180" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <rect x="330" y="302" width="160" height="12" rx="4" fill="#334155" />
+
+          <!-- Rotating Fuselage / Beam Assembly -->
+          <g id="beam-group" transform="translate(410, 180) rotate(0)">
+            <!-- Safe CG Envelope Band on Wing -->
+            <rect id="safe-envelope-rect" x="-30" y="-12" width="54" height="24" rx="4"
+                  fill="rgba(34, 197, 94, 0.18)" stroke="#22c55e" stroke-dasharray="3 2" stroke-width="1.5" />
+
+            <!-- Fuselage Silhouette -->
+            <path d="M -310,6 C -290,-18 -230,-28 -160,-28 L 210,-28 L 275,-95 L 300,-95 L 275,-20 L 312,-14 L 312,10 L -290,14 C -305,14 -314,10 -310,6 Z"
+                  fill="rgba(148, 163, 184, 0.14)" stroke="#94a3b8" stroke-width="2" />
+            <!-- Cockpit Window -->
+            <path d="M -275,-10 C -260,-20 -238,-22 -224,-22 L -224,-8 Z" fill="#38bdf8" opacity="0.45" />
+            <!-- Wing Cross-Section -->
+            <path d="M -55,8 L 45,8 L 62,18 L -65,18 Z" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+
+            <!-- Connecting Pipe Between Forward & Aft Chambers -->
+            <path d="M -190,4 L -190,32 L 190,32 L 190,4" fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" />
+            <path id="pipe-flow-line" d="M -190,4 L -190,32 L 190,32 L 190,4" fill="none" stroke="#38bdf8"
+                  stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" opacity="0.25" />
+
+            <!-- Pump Housing at Center -->
+            <circle cx="0" cy="32" r="14" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <text id="pump-arrow-text" x="0" y="36" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="bold">•</text>
+
+            <!-- Forward Chamber (x = -190) -->
+            <g transform="translate(-230, -56)">
+              <rect x="0" y="0" width="80" height="72" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2" />
+              <clipPath id="clip-fwd"><rect x="2" y="2" width="76" height="68" rx="4" /></clipPath>
+              <g clip-path="url(#clip-fwd)">
+                <rect id="tank-fwd-fill" x="2" y="36" width="76" height="34" fill="url(#fluidGrad)" />
+              </g>
+              <text x="40" y="-8" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">FORWARD (NOSE)</text>
+              <text id="tank-fwd-label" x="40" y="42" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">150 mL</text>
+            </g>
+
+            <!-- Aft Chamber (x = +190) -->
+            <g transform="translate(150, -56)">
+              <rect x="0" y="0" width="80" height="72" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2" />
+              <clipPath id="clip-aft"><rect x="2" y="2" width="76" height="68" rx="4" /></clipPath>
+              <g clip-path="url(#clip-aft)">
+                <rect id="tank-aft-fill" x="2" y="36" width="76" height="34" fill="url(#fluidGrad)" />
+              </g>
+              <text x="40" y="-8" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">AFT (TRIM TANK)</text>
+              <text id="tank-aft-label" x="40" y="42" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">150 mL</text>
+            </g>
+
+            <!-- External Payload Weight Marker -->
+            <g id="payload-marker" transform="translate(-160, -28)" visibility="hidden">
+              <rect x="-16" y="-22" width="32" height="20" rx="3" fill="url(#payloadGrad)" stroke="#fef3c7" stroke-width="1.2" />
+              <text id="payload-marker-text" x="0" y="-8" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">50g</text>
+            </g>
+
+            <!-- Real-Time CG Marker -->
+            <g id="cg-marker" transform="translate(0, 0)">
+              <circle cx="0" cy="0" r="8" fill="#22c55e" stroke="#ffffff" stroke-width="2" />
+              <path d="M 0,-8 L 8,0 L 0,8 L -8,0 Z" fill="#0f172a" opacity="0.4" />
+              <text x="0" y="-14" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="700">CG</text>
+            </g>
+          </g>
+
+          <!-- Pivot Axle Bearing -->
+          <circle cx="410" cy="180" r="6" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+        </svg>
+
+        <!-- TOP-DOWN 4-TANK VIEW (shown in 4-Tank Pitch+Roll Mode) -->
+        <div id="topdown-wrapper" class="topdown-card hidden">
+          <div class="topdown-header">
+            <span>Top-Down 2-Axis CG Envelope (Pitch + Roll)</span>
+            <span id="roll-readout">Roll: 0.0°</span>
+          </div>
+          <svg id="aircraft-top-svg" viewBox="0 0 320 220" aria-label="Top-down view of 4-chamber balance model">
+            <!-- Aircraft Cross Shape -->
+            <rect x="35" y="96" width="250" height="28" rx="14" fill="rgba(148,163,184,0.14)" stroke="#64748b" stroke-width="1.5" />
+            <rect x="142" y="22" width="36" height="176" rx="12" fill="rgba(148,163,184,0.14)" stroke="#64748b" stroke-width="1.5" />
+            <!-- Safe 2D Envelope -->
+            <rect x="136" y="88" width="48" height="44" rx="4" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-dasharray="3 2" />
+            <!-- Port Tank (Top Wing) -->
+            <rect x="142" y="14" width="36" height="28" rx="4" fill="#0f172a" stroke="#94a3b8" />
+            <text id="top-port-label" x="160" y="32" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">150</text>
+            <text x="190" y="31" fill="#94a3b8" font-size="9">PORT</text>
+            <!-- Starboard Tank (Bottom Wing) -->
+            <rect x="142" y="178" width="36" height="28" rx="4" fill="#0f172a" stroke="#94a3b8" />
+            <text id="top-stbd-label" x="160" y="196" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">150</text>
+            <text x="190" y="195" fill="#94a3b8" font-size="9">STBD</text>
+            <!-- Fwd & Aft Mini Readouts -->
+            <text id="top-fwd-label" x="56" y="114" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">150</text>
+            <text id="top-aft-label" x="264" y="114" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">150</text>
+            <!-- 2D CG Dot -->
+            <circle id="cg-2d-dot" cx="160" cy="110" r="6" fill="#22c55e" stroke="#fff" stroke-width="1.5" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI TELEMETRY STRIP -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">Pitch Angle</span>
+          <span id="kpi-pitch" class="kpi-value">0.00°</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">CG Station</span>
+          <span id="kpi-cg" class="kpi-value">0.00 cm</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Pump Flow (Pitch)</span>
+          <span id="kpi-flow" class="kpi-value">0.00 mL/s</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Total Fluid</span>
+          <span id="kpi-total-fluid" class="kpi-value">300 mL</span>
+        </div>
+      </div>
+
+      <!-- LIVE CHART -->
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>Real-Time Pitch Response (&deg;) &amp; Pump Flow (mL/s)</span>
+          <div class="legend">
+            <span class="leg-item"><i class="dot dot-cyan"></i>Pitch (&deg;)</span>
+            <span class="leg-item"><i class="dot dot-amber"></i>Pump Flow (mL/s)</span>
+            <span class="leg-item"><i class="dot dot-green"></i>Target (0&deg;)</span>
+          </div>
+        </div>
+        <canvas id="telemetry-canvas" width="760" height="165"></canvas>
+      </div>
+    </section>
+
+    <!-- RIGHT: INTERACTIVE CONTROLS & EXPERIMENT LAB -->
+    <aside class="panel controls-panel">
+      <div class="panel-header">
+        <h2>Interactive CG Controls</h2>
+      </div>
+
+      <!-- CONTROLLER MODE -->
+      <div class="control-group">
+        <label class="group-title">1. Automation Controller</label>
+        <div class="segmented full-width" role="group" aria-label="Control Mode">
+          <button id="ctrl-pid" class="seg-btn active" type="button">Auto PID</button>
+          <button id="ctrl-bangbang" class="seg-btn" type="button">Bang-Bang</button>
+          <button id="ctrl-manual" class="seg-btn" type="button">Manual (Off)</button>
+        </div>
+        <p class="hint">Turn <strong>Manual (Off)</strong> to observe unassisted tilt, then switch to <strong>Auto PID</strong> to watch self-balancing!</p>
+      </div>
+
+      <!-- CHAMBER FLUID CONTROLS -->
+      <div class="control-group">
+        <div class="group-title-row">
+          <label class="group-title">2. Adjust Fluid in Each Chamber</label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="chk-conserve" />
+            <span>Transfer mode (conserve total)</span>
+          </label>
+        </div>
+
+        <!-- Forward Tank -->
+        <div class="chamber-card">
+          <div class="chamber-top">
+            <span>Forward Chamber (Nose, -22 cm)</span>
+            <strong id="val-fwd">150 mL</strong>
+          </div>
+          <div class="slider-row">
+            <button class="btn-mini" data-tank="fwd" data-delta="-25" type="button">-25</button>
+            <input id="slider-fwd" type="range" min="20" max="280" step="1" value="150" />
+            <button class="btn-mini" data-tank="fwd" data-delta="25" type="button">+25</button>
+          </div>
+        </div>
+
+        <!-- Aft Tank -->
+        <div class="chamber-card">
+          <div class="chamber-top">
+            <span>Aft Trim Chamber (Tail, +22 cm)</span>
+            <strong id="val-aft">150 mL</strong>
+          </div>
+          <div class="slider-row">
+            <button class="btn-mini" data-tank="aft" data-delta="-25" type="button">-25</button>
+            <input id="slider-aft" type="range" min="20" max="280" step="1" value="150" />
+            <button class="btn-mini" data-tank="aft" data-delta="25" type="button">+25</button>
+          </div>
+        </div>
+
+        <!-- Port & Starboard Tanks (Visible in 4-Tank Mode) -->
+        <div id="roll-chambers" class="hidden">
+          <div class="chamber-card">
+            <div class="chamber-top">
+              <span>Port Wing Chamber (-16 cm)</span>
+              <strong id="val-port">150 mL</strong>
+            </div>
+            <div class="slider-row">
+              <button class="btn-mini" data-tank="port" data-delta="-25" type="button">-25</button>
+              <input id="slider-port" type="range" min="20" max="280" step="1" value="150" />
+              <button class="btn-mini" data-tank="port" data-delta="25" type="button">+25</button>
+            </div>
+          </div>
+
+          <div class="chamber-card">
+            <div class="chamber-top">
+              <span>Starboard Wing Chamber (+16 cm)</span>
+              <strong id="val-stbd">150 mL</strong>
+            </div>
+            <div class="slider-row">
+              <button class="btn-mini" data-tank="stbd" data-delta="-25" type="button">-25</button>
+              <input id="slider-stbd" type="range" min="20" max="280" step="1" value="150" />
+              <button class="btn-mini" data-tank="stbd" data-delta="25" type="button">+25</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXTERNAL PAYLOAD DISTURBANCE -->
+      <div class="control-group">
+        <label class="group-title">3. External Cargo / Payload Disturbance</label>
+        <div class="chamber-card">
+          <div class="chamber-top">
+            <span>Payload Mass</span>
+            <strong id="val-payload-mass">0 g</strong>
+          </div>
+          <input id="slider-payload-mass" type="range" min="0" max="120" step="5" value="0" />
+          <div class="chamber-top" style="margin-top: 8px;">
+            <span>Payload Station (-Nose / +Tail)</span>
+            <strong id="val-payload-pos">-18 cm</strong>
+          </div>
+          <input id="slider-payload-pos" type="range" min="-24" max="24" step="1" value="-18" />
+        </div>
+      </div>
+
+      <!-- DEMO PRESETS -->
+      <div class="control-group">
+        <label class="group-title">4. Science Fair Demo Scenarios</label>
+        <div class="preset-grid">
+          <button id="preset-nose-heavy" class="btn btn-outline" type="button">Nose-Heavy (+90 mL Fwd)</button>
+          <button id="preset-tail-heavy" class="btn btn-outline" type="button">Tail-Heavy (+90 mL Aft)</button>
+          <button id="preset-cargo" class="btn btn-outline" type="button">Cargo Shift (75g @ Nose)</button>
+          <button id="preset-wing" class="btn btn-outline" type="button">Wing Fuel Imbalance</button>
+        </div>
+      </div>
+
+      <!-- PID TUNING -->
+      <details class="control-group tuning-details">
+        <summary class="group-title">5. Engineering Tuning (PID &amp; Target)</summary>
+        <div class="tuning-grid">
+          <label>Target Pitch (&deg;) <input id="tune-target" type="number" step="0.5" min="-10" max="10" value="0" /></label>
+          <label>Kp (Proportional) <input id="tune-kp" type="number" step="0.02" min="0" max="2" value="0.16" /></label>
+          <label>Ki (Integral) <input id="tune-ki" type="number" step="0.005" min="0" max="0.5" value="0.02" /></label>
+          <label>Kd (Derivative) <input id="tune-kd" type="number" step="0.01" min="0" max="1" value="0.05" /></label>
+          <label>Max Pump (mL/s) <input id="tune-flow" type="number" step="0.5" min="0.5" max="15" value="4.0" /></label>
+          <label>Deadband (&deg;) <input id="tune-deadband" type="number" step="0.1" min="0.1" max="3" value="0.4" /></label>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
