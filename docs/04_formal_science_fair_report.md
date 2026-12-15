@@ -6,10 +6,10 @@
 
 # Title: Automated Fluid-Transfer Center of Gravity (CG) Balancing System Inspired by Aircraft Fuel Trim Control
 
-**Student Name:** `[Your Name]`  
-**Grade / Division:** `[Grade & Category — e.g., Engineering Mechanics / Embedded Systems]`  
-**School:** `[School Name]`  
-**Date:** `[Date]`
+**Student Name:** `Henry Li`  
+**Grade / Division:** `G9 Engineering`  
+**School:** `BISZ`  
+**Date:** `Dec 15`
 
 ---
 
