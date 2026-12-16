@@ -16,9 +16,9 @@ To make the project highly engaging for judges and visitors, the hardware pairs 
 
 ---
 
-## 2. Two Build Tiers (Choose Based on Time & Budget)
+## 2. Two Build Tiers
 
-| Feature | **Tier 1: 1-Axis Pitch Model (Recommended Starter)** | **Tier 2: 2-Axis Pitch + Roll Model (Advanced)** |
+| Feature | **Tier 1: 1-Axis Pitch Model ** | **Tier 2: 2-Axis Pitch + Roll Model (Aiming for this one)** |
 | :--- | :--- | :--- |
 | **Axes Controlled** | Pitch (Forward $\leftrightarrow$ Aft) | Pitch (Fwd/Aft) + Roll (Port/Starboard) |
 | **Chambers** | 2 clear tanks (Nose & Tail) | 4 clear tanks (Fwd, Aft, Port, Stbd) |
@@ -27,24 +27,23 @@ To make the project highly engaging for judges and visitors, the hardware pairs 
 | **Estimated Cost** | **~$55–$70** | **~$80–$105** |
 | **Build Time** | 1–2 weekends | 2–3 weekends |
 
-> **Recommendation:** Build **Tier 1 (2-Tank Pitch)** first! Our firmware and web simulator support **both** 2-tank and 4-tank configurations via a single mode setting (`NUM_AXES = 1` or `2`). Getting 1-axis working reliably with clean experimental data beats a leaky 2-axis build every time.
 
 ---
 
-## 3. Six-Week Science Fair Schedule
+## 3. Schedule
 
 | Week | Phase | Key Deliverables |
 | :--- | :--- | :--- |
-| **Week 1** | **Research & Design** | Study aircraft CG/MAC theory, finalize 1-axis vs 2-axis design, order parts from BOM, test the interactive software simulator (`simulator/index.html`). |
-| **Week 2** | **Mechanical Fabrication** | Build base stand and low-friction pivot beam; mount transparent acrylic/PETG tanks with ruler volume markings (mL); add anti-slosh sponge/baffle inserts; leak-test with dyed water. |
-| **Week 3** | **Electronics & Plumbing** | Wire microcontroller, MPU6050 IMU, L298N motor driver(s), and pumps on a breadboard/perfboard; route silicone tubing with slack loops at the pivot so tubing stiffness doesn't bias balance. |
-| **Week 4** | **Firmware & Calibration** | Upload `cg_balancer.ino`; measure pump flow rate ($\text{mL/s}$); zero the IMU; tune PID gains ($K_p, K_i, K_d$) and deadband so the beam settles cleanly without sloshing oscillation. |
-| **Week 5** | **Formal Experiments** | Run 3+ controlled trials per condition: (A) Open-Loop (Control), (B) Bang-Bang threshold control, (C) PID closed-loop control across small, medium, and large fluid/weight disturbances. Record settling time, overshoot, and residual tilt. |
-| **Week 6** | **Report, Board & Demo Polish** | Complete `04_formal_science_fair_report.md` with real measured graphs; print tri-fold board; test live interactive demo (physical beam + laptop dashboard) for 2-minute judge pitch. |
+| **Part 1** | **Research & Design** | Study aircraft CG/MAC theory, finalize 1-axis vs 2-axis design, order parts from BOM, test the interactive software simulator (`simulator/index.html`). |
+| **Part 2** | **Mechanical Fabrication** | Build base stand and low-friction pivot beam; mount transparent acrylic/PETG tanks with ruler volume markings (mL); add anti-slosh sponge/baffle inserts; leak-test with dyed water. |
+| **Part 3** | **Electronics & Plumbing** | Wire microcontroller, MPU6050 IMU, L298N motor driver(s), and pumps on a breadboard/perfboard; route silicone tubing with slack loops at the pivot so tubing stiffness doesn't bias balance. |
+| **Part 4** | **Firmware & Calibration** | Upload `cg_balancer.ino`; measure pump flow rate ($\text{mL/s}$); zero the IMU; tune PID gains ($K_p, K_i, K_d$) and deadband so the beam settles cleanly without sloshing oscillation. |
+| **Part 5** | **Formal Experiments** | Run 3+ controlled trials per condition: (A) Open-Loop (Control), (B) Bang-Bang threshold control, (C) PID closed-loop control across small, medium, and large fluid/weight disturbances. Record settling time, overshoot, and residual tilt. |
+| **Part 6** | **Report, Board & Demo Polish** | Complete `04_formal_science_fair_report.md` with real measured graphs; print tri-fold board; test live interactive demo (physical beam + laptop dashboard) for 2-minute judge pitch. |
 
 ---
 
-## 4. Engineering Design Considerations (Judges Love These!)
+## 4. Engineering Design Considerations 
 
 1. **Anti-Slosh Baffles:** Moving water sloshes back and forth, creating phase lag that destabilizes a simple controller. Inserting coarse open-cell aquarium sponge or perforated plastic dividers inside each tank dampens slosh while letting water flow freely.
 2. **Restoring Torque vs. Neutral Equilibrium:** If the beam's vertical CG is *exactly* at the pivot axle, *any* tiny imbalance flips it all the way to the mechanical stops. Placing the pivot **slightly above** the beam's structural CG (by ~1–2 cm, like a high-wing aircraft or shallow pendulum) gives a gentle restoring torque so $\theta$ varies smoothly with CG offset ($x_{\text{CG}}$).
